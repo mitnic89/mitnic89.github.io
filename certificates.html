@@ -27,12 +27,140 @@
             width: 100%;
             height: auto;
             border-radius: 4px;
+            cursor: zoom-in;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cert-card img:hover {
+            transform: scale(1.015);
         }
 
         .cert-caption {
             margin: 12px 0 0;
             font-size: 0.95rem;
             color: #4f5c57;
+        }
+
+        /* Client-side deterrents against casual copying, dragging, and text/image selection */
+        .protected-media,
+        .cert-card img,
+        .cert-modal-img,
+        .cert-modal-shield {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            -webkit-user-drag: none;
+            -webkit-touch-callout: none;
+        }
+
+        .privacy-note {
+            margin: 12px 0 0;
+            font-size: 0.85rem;
+            color: #5b6863;
+            line-height: 1.45;
+        }
+
+        /* Semi-transparent backdrop allowing the dimmed page behind to show through */
+        .cert-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(24, 31, 29, 0.65);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .cert-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .cert-modal-dialog {
+            position: relative;
+            max-width: min(92vw, 960px);
+            max-height: 90vh;
+            background: #fffdf7;
+            border-radius: 10px;
+            padding: 18px 18px 16px;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+            border-top: 4px solid #7967a8;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Top-right 'X' close button */
+        .cert-modal-close {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1010;
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 999px;
+            background: #fffdf7;
+            color: #26332f;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .cert-modal-close:hover,
+        .cert-modal-close:focus-visible {
+            background: #f1ede0;
+            transform: scale(1.06);
+            outline: 2px solid #7967a8;
+            outline-offset: 2px;
+        }
+
+        .cert-modal-stage {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 6px;
+            background: #1b2220;
+            max-height: calc(90vh - 110px);
+        }
+
+        .cert-modal-img {
+            display: block;
+            max-width: 100%;
+            max-height: calc(90vh - 110px);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        /* Transparent overlay shield over the enlarged image to deter direct image actions */
+        .cert-modal-shield {
+            position: absolute;
+            inset: 0;
+            background: transparent;
+            z-index: 2;
+        }
+
+        .cert-modal-caption {
+            margin: 0;
+            font-size: 0.98rem;
+            color: #26332f;
+            font-weight: 500;
         }
     </style>
 </head>
@@ -53,6 +181,9 @@
                 Ongoing learning, workshops, and credentials across teaching,
                 technology, and practical skills.
             </p>
+            <p class="privacy-note">
+                Viewing note: Right-click, drag, and selection deterrents are enabled to discourage casual copying of certificate images; browser-side controls cannot provide absolute DRM protection against screenshots or inspecting page source.
+            </p>
         </header>
 
         <!-- CERTIFICATE GALLERY -->
@@ -62,46 +193,46 @@
             <div class="cert-grid">
 
                 <figure class="cert-card">
-                    <img src="1.jpg" alt="Certificate 1">
+                    <img src="1.jpg" alt="Certificate 1" draggable="false">
                     <figcaption class="cert-caption">Certificate 1 — Introduction to Manual Testing</figcaption>
                 </figure>
 
                 <figure class="cert-card">
-                    <img src="2.jpg" alt="Certificate 2">
+                    <img src="2.jpg" alt="Certificate 2" draggable="false">
                     <figcaption class="cert-caption">Certificate 2 — ACFE 'The D in LLND'</figcaption>
                 </figure>
 
                 <figure class="cert-card">
-                    <img src="3.jpg" alt="Certificate 3">
+                    <img src="3.jpg" alt="Certificate 3" draggable="false">
                     <figcaption class="cert-caption">Certificate 3 — ACFE 'Unforgettable - Helping Student Remember More of What They Learn</figcaption>
                 </figure>
 
                 <figure class="cert-card">
-                    <img src="4.jpg" alt="Certificate 4">
+                    <img src="4.jpg" alt="Certificate 4" draggable="false">
                     <figcaption class="cert-caption">Certificate 4 — ACFE 'Focusing on Language in Your Class (Intermediate to Advanced)</figcaption>
                 </figure>
 
-                                <figure class="cert-card">
-                    <img src="5.jpg" alt="Certificate 5">
+                <figure class="cert-card">
+                    <img src="5.jpg" alt="Certificate 5" draggable="false">
                     <figcaption class="cert-caption">Certificate 5 — ACFE 'Unlocking the Power of Cognitive Science in Training'</figcaption>
                 </figure>
 
-                                <figure class="cert-card">
-                    <img src="6.jpg" alt="Certificate 6">
+                <figure class="cert-card">
+                    <img src="6.jpg" alt="Certificate 6" draggable="false">
                     <figcaption class="cert-caption">Certificate 6 — LLp: Foundation Skills in AI</figcaption>
                 </figure>
 
-                                <figure class="cert-card">
-                    <img src="7.jpg" alt="Certificate 7">
+                <figure class="cert-card">
+                    <img src="7.jpg" alt="Certificate 7" draggable="false">
                     <figcaption class="cert-caption">Certificate 7 — Bachelor of Psychological Science</figcaption>
                 </figure>
 
-                                <figure class="cert-card">
-                    <img src="8.jpg" alt="Certificate 8">
+                <figure class="cert-card">
+                    <img src="8.jpg" alt="Certificate 8" draggable="false">
                     <figcaption class="cert-caption">Certificate 8 — More to come here!</figcaption>
                 </figure>
 
-                <!-- Copy and paste a <figure class="cert-card"> block below for 5.jpg, 6.jpg, etc. -->
+                <!-- Copy and paste a <figure class="cert-card"> block below for additional certificates. -->
 
             </div>
         </section>
@@ -120,6 +251,18 @@
 
     </main>
 
+    <!-- ENLARGED CERTIFICATE LIGHTBOX MODAL -->
+    <div id="certModal" class="cert-modal protected-media" role="dialog" aria-modal="true" aria-labelledby="certModalCaption" aria-hidden="true">
+        <button id="certModalClose" type="button" class="cert-modal-close" aria-label="Close enlarged certificate">&times;</button>
+        <div id="certModalDialog" class="cert-modal-dialog protected-media">
+            <div class="cert-modal-stage protected-media">
+                <img id="certModalImg" class="cert-modal-img protected-media" src="" alt="" draggable="false">
+                <div id="certModalShield" class="cert-modal-shield protected-media" aria-hidden="true" draggable="false"></div>
+            </div>
+            <p id="certModalCaption" class="cert-modal-caption protected-media"></p>
+        </div>
+    </div>
+
     <!-- FOOTER -->
     <footer>
         <p>Tippi Coulter</p>
@@ -127,6 +270,132 @@
             <a href="index.html">Return to home</a>
         </p>
     </footer>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const modal = document.getElementById('certModal');
+            const modalDialog = document.getElementById('certModalDialog');
+            const modalImg = document.getElementById('certModalImg');
+            const modalShield = document.getElementById('certModalShield');
+            const modalCaption = document.getElementById('certModalCaption');
+            const closeBtn = document.getElementById('certModalClose');
+            const certCards = document.querySelectorAll('.cert-card');
+
+            let previousFocus = null;
+
+            /**
+             * Prevents contextmenu and dragstart events on protected media elements.
+             * @param {Element|null} el
+             */
+            function applyCopyAndDragDeterrents(el) {
+                if (!el) return;
+                el.addEventListener('contextmenu', function (event) {
+                    event.preventDefault();
+                });
+                el.addEventListener('dragstart', function (event) {
+                    event.preventDefault();
+                });
+            }
+
+            /**
+             * Opens the lightbox popup with the selected certificate image and caption.
+             * @param {HTMLImageElement} imgEl
+             * @param {HTMLElement|null} captionEl
+             */
+            function openLightbox(imgEl, captionEl) {
+                if (!modal || !modalImg || !imgEl) return;
+
+                previousFocus = document.activeElement;
+                modalImg.src = imgEl.getAttribute('src') || '';
+                modalImg.alt = imgEl.getAttribute('alt') || 'Enlarged certificate';
+                if (modalCaption) {
+                    modalCaption.textContent = captionEl ? captionEl.textContent.trim() : modalImg.alt;
+                }
+
+                modal.classList.add('is-open');
+                modal.setAttribute('aria-hidden', 'false');
+
+                if (closeBtn) {
+                    closeBtn.focus();
+                }
+            }
+
+            /**
+             * Closes the lightbox popup and returns focus to the triggering element.
+             */
+            function closeLightbox() {
+                if (!modal || !modal.classList.contains('is-open')) return;
+
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+
+                if (previousFocus && typeof previousFocus.focus === 'function') {
+                    previousFocus.focus();
+                }
+                previousFocus = null;
+            }
+
+            try {
+                // Wire click-to-enlarge and copy/drag deterrents for all certificate cards
+                certCards.forEach(function (card) {
+                    const img = card.querySelector('img');
+                    const caption = card.querySelector('.cert-caption');
+
+                    applyCopyAndDragDeterrents(card);
+                    applyCopyAndDragDeterrents(img);
+
+                    if (img) {
+                        img.addEventListener('click', function (event) {
+                            event.preventDefault();
+                            openLightbox(img, caption);
+                        });
+                    }
+                });
+
+                // Apply copy/drag deterrents to modal containers, enlarged image, and shield
+                applyCopyAndDragDeterrents(modal);
+                applyCopyAndDragDeterrents(modalDialog);
+                applyCopyAndDragDeterrents(modalImg);
+                applyCopyAndDragDeterrents(modalShield);
+
+                // Close when clicking directly on the semi-transparent backdrop
+                if (modal) {
+                    modal.addEventListener('click', function (event) {
+                        if (event.target === modal) {
+                            closeLightbox();
+                        }
+                    });
+                }
+
+                // Keep clicks inside the modal card from triggering backdrop dismissal
+                if (modalDialog) {
+                    modalDialog.addEventListener('click', function (event) {
+                        event.stopPropagation();
+                    });
+                }
+
+                // Close via top-right 'X' button
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', function (event) {
+                        event.stopPropagation();
+                        closeLightbox();
+                    });
+                }
+
+                // Close via Escape key
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+                        event.preventDefault();
+                        closeLightbox();
+                    }
+                });
+            } catch (err) {
+                // Fail gracefully so core page content remains accessible
+            }
+        })();
+    </script>
 
 </body>
 
